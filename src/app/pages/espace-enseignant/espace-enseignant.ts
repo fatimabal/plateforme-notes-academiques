@@ -22,18 +22,24 @@ export class EspaceEnseignant implements OnInit {
     `${localStorage.getItem('prenom') ?? ''} ${localStorage.getItem('nom') ?? ''}`.trim() || 'Enseignant';
 
   // Onglets
-  protected readonly ongletActif = signal<'notes' | 'reclamations' | 'profil'>('notes');
+  protected readonly ongletActif = signal<'notes' | 'etudiants' | 'reclamations' | 'profil'>('notes');
+
+  // Classe sélectionnée dans l'onglet étudiants
+  protected readonly classeVue = signal<number | null>(null);
+
   // Profil
-  protected readonly profilNom = signal('');
-  protected readonly profilPrenom = signal('');
-  protected readonly profilEmail = signal('');
-  protected readonly profilRole = signal('');
+  protected readonly profil = signal<any>(null);
   protected readonly profilEnEdition = signal(false);
   protected nomEdite = '';
   protected prenomEdite = '';
+  protected specialiteEditee = '';
+  protected gradeEdite = '';
+  protected motDePasseEdite = '';
+  protected motDePasseConfirme = '';
 
   // Données API
   protected matieres = signal<any[]>([]);
+  protected modules = signal<any[]>([]); // modules avec leur coefficient
   protected classes = signal<any[]>([]);
   protected classeSelectionnee = signal<number | null>(null);
   protected rechercheEtudiant = '';
@@ -51,7 +57,7 @@ export class EspaceEnseignant implements OnInit {
   });
 
   // Notes par statut
-  private readonly toutesLesNotes = signal<any[]>([]);
+  protected readonly toutesLesNotes = signal<any[]>([]);
   protected readonly brouillons = computed(() =>
     this.toutesLesNotes().filter(n => n.statut === 'brouillon')
   );
@@ -59,7 +65,8 @@ export class EspaceEnseignant implements OnInit {
     this.toutesLesNotes().filter(n => n.statut === 'valide' || n.statut === 'validee')
   );
   protected readonly publiees = computed(() =>
-this.toutesLesNotes().filter(n => n.statut === 'publiée')  );
+    this.toutesLesNotes().filter(n => n.statut === 'publiée' || n.statut === 'publie')
+  );
   protected readonly reclamationsOuvertes = signal<any[]>([]);
 
   // Formulaire saisie
@@ -91,21 +98,30 @@ this.toutesLesNotes().filter(n => n.statut === 'publiée')  );
   private chargerProfil(): void {
     this.http.get<any>(`${this.apiUrl}/profile`, { headers: this.headers }).subscribe({
       next: (data) => {
-        this.profilNom.set(data.nom ?? '');
-        this.profilPrenom.set(data.prenom ?? '');
-        this.profilEmail.set(data.email ?? '');
-        this.profilRole.set(data.role ?? '');
+        this.profil.set(data);
         this.nomEdite = data.nom ?? '';
         this.prenomEdite = data.prenom ?? '';
+        this.specialiteEditee = data.enseignant?.specialite ?? '';
+        this.gradeEdite = data.enseignant?.grade ?? '';
       },
       error: () => { }
     });
   }
 
   private chargerDonnees(): void {
-    this.http.get<any[]>(`${this.apiUrl}/matieres`, { headers: this.headers }).subscribe({
-      next: (data) => this.matieres.set(Array.isArray(data) ? data : []),
-      error: () => { }
+    this.http.get<any[]>(`${this.apiUrl}/notes/mes-notes`, { headers: this.headers }).subscribe({
+      next: (data) => {
+        const notes = Array.isArray(data) ? data : [];
+        const matieresMap = new Map<number, any>();
+        for (const n of notes) {
+          if (n.matiere && !matieresMap.has(n.matiere.id)) {
+            matieresMap.set(n.matiere.id, n.matiere);
+          }
+        }
+        this.matieres.set(Array.from(matieresMap.values()));
+        this.toutesLesNotes.set(notes);
+      },
+      error: () => this.toutesLesNotes.set([])
     });
 
     this.http.get<any[]>(`${this.apiUrl}/classes`, { headers: this.headers }).subscribe({
@@ -123,9 +139,9 @@ this.toutesLesNotes().filter(n => n.statut === 'publiée')  );
       error: () => { }
     });
 
-    this.http.get<any[]>(`${this.apiUrl}/notes/mes-notes`, { headers: this.headers }).subscribe({
-      next: (data) => this.toutesLesNotes.set(Array.isArray(data) ? data : []),
-      error: () => this.toutesLesNotes.set([])
+    this.http.get<any[]>(`${this.apiUrl}/modules`, { headers: this.headers }).subscribe({
+      next: (data) => this.modules.set(Array.isArray(data) ? data : []),
+      error: () => { }
     });
 
     this.http.get<any[]>(`${this.apiUrl}/reclamations`, { headers: this.headers }).subscribe({
@@ -199,39 +215,120 @@ this.toutesLesNotes().filter(n => n.statut === 'publiée')  );
     });
   }
 
-  protected enregistrerProfil(): void {
-    this.http.put(`${this.apiUrl}/profile`, {
+  protected sauvegarderProfil(): void {
+    const body: any = {
       nom: this.nomEdite,
       prenom: this.prenomEdite,
-    }, { headers: this.headers }).subscribe({
-      next: () => {
-        this.profilNom.set(this.nomEdite);
-        this.profilPrenom.set(this.prenomEdite);
+      specialite: this.specialiteEditee,
+      grade: this.gradeEdite,
+    };
+    if (this.motDePasseEdite) {
+      if (this.motDePasseEdite !== this.motDePasseConfirme) {
+        alert('Les mots de passe ne correspondent pas.');
+        return;
+      }
+      body.password = this.motDePasseEdite;
+      body.password_confirmation = this.motDePasseConfirme;
+    }
+    this.http.put(`${this.apiUrl}/profile`, body, { headers: this.headers }).subscribe({
+      next: (data: any) => {
+        this.profil.set(data.user ?? data);
         localStorage.setItem('nom', this.nomEdite);
         localStorage.setItem('prenom', this.prenomEdite);
+        this.motDePasseEdite = '';
+        this.motDePasseConfirme = '';
         this.profilEnEdition.set(false);
       },
       error: () => { }
     });
   }
-  protected supprimerNote(id: number): void {
-  if (!confirm('Supprimer cette note ?')) return;
-  this.http.delete(`${this.apiUrl}/notes/${id}`, { headers: this.headers }).subscribe({
-    next: () => this.chargerDonnees(),
-    error: (e) => console.error(e)
-  });
-}
-protected chargerReclamations(): void {
-  this.http.get<any[]>(`${this.apiUrl}/reclamations/mes-reclamations`, { headers: this.headers }).subscribe({
-    next: (data) => this.mesReclamations.set(Array.isArray(data) ? data : []),
-    error: () => {}
-  });
-}
 
-protected relancerReclamation(id: number): void {
-  this.http.post(`${this.apiUrl}/reclamations/${id}/relancer`, {}, { headers: this.headers }).subscribe({
-    next: () => this.chargerReclamations(),
-    error: (e) => console.error(e)
+  protected etudiantsDeClasse(classeId: number): any[] {
+    return this.etudiants().filter(e => e.classe_id === classeId);
+  }
+
+  protected notesDeEtudiant(etudiantId: number): any[] {
+    return this.toutesLesNotes().filter(n => n.etudiant_id === etudiantId && n.statut === 'publiée');
+  }
+
+  // Toutes les matières ayant au moins une note publiée (toutes classes confondues)
+  protected readonly toutesLesMatieres = computed(() => {
+    const matieresMap = new Map<number, any>();
+    for (const n of this.toutesLesNotes()) {
+      if (n.matiere && !matieresMap.has(n.matiere.id)) {
+        matieresMap.set(n.matiere.id, n.matiere);
+      }
+    }
+    return Array.from(matieresMap.values());
   });
-}
+
+  // Matières présentes pour une classe donnée (union de toutes les notes des étudiants de la classe)
+  protected matieresDeClasse(classeId: number): any[] {
+    const etudiantIds = new Set(this.etudiantsDeClasse(classeId).map(e => e.id));
+    const matieresMap = new Map<number, any>();
+    for (const n of this.toutesLesNotes()) {
+      if (etudiantIds.has(n.etudiant_id) && n.matiere && !matieresMap.has(n.matiere.id)) {
+        matieresMap.set(n.matiere.id, n.matiere);
+      }
+    }
+    // Si aucune note encore pour cette classe, retourner toutes les matières connues
+    if (matieresMap.size === 0) return this.toutesLesMatieres();
+    return Array.from(matieresMap.values());
+  }
+
+  // Retourne les notes (devoir, examen, rattrapage, coefficient) d'un étudiant pour une matière
+  // Note absente → 0 par défaut, coefficient toujours affiché depuis le module
+  protected notesDeEtudiantParMatiere(etudiantId: number, matiereId: number): { devoir: number; examen: number; rattrapage: number; coefficient: number | null } {
+    const notes = this.toutesLesNotes().filter(n => n.etudiant_id === etudiantId && n.matiere?.id === matiereId);
+    const trouve = (type: string) => notes.find(n => (n.type ?? '').toLowerCase() === type.toLowerCase());
+    const devoir = trouve('Devoir');
+    const examen = trouve('Examen');
+    const rattrapage = trouve('Rattrapage') ?? trouve('TP');
+
+    // Coefficient : chercher dans les modules par matiere_id — indépendamment de l'étudiant
+    const module = this.modules().find(mod => mod.matiere_id === matiereId || mod.id === matiereId);
+    const noteRef = devoir ?? examen ?? rattrapage;
+    const coefficient = module?.coefficient != null ? Number(module.coefficient)
+      : noteRef?.matiere?.coefficient != null ? Number(noteRef.matiere.coefficient)
+      : this.coefficientDepuisNImporteQuelleNote(matiereId);
+
+    return {
+      devoir:     devoir     ? Number(devoir.valeur)     : 0,
+      examen:     examen     ? Number(examen.valeur)     : 0,
+      rattrapage: rattrapage ? Number(rattrapage.valeur) : 0,
+      coefficient,
+    };
+  }
+
+  // Cherche le coefficient d'une matière dans TOUTES les notes (pas seulement celles de l'étudiant)
+  private coefficientDepuisNImporteQuelleNote(matiereId: number): number | null {
+    const note = this.toutesLesNotes().find(n => n.matiere?.id === matiereId);
+    if (!note) return null;
+    return note.matiere?.coefficient != null ? Number(note.matiere.coefficient)
+      : note.evaluation?.coefficient != null ? Number(note.evaluation.coefficient)
+      : note.coefficient != null ? Number(note.coefficient)
+      : null;
+  }
+
+  protected supprimerNote(id: number): void {
+    if (!confirm('Supprimer cette note ?')) return;
+    this.http.delete(`${this.apiUrl}/notes/${id}`, { headers: this.headers }).subscribe({
+      next: () => this.chargerDonnees(),
+      error: (e) => console.error(e)
+    });
+  }
+
+  protected chargerReclamations(): void {
+    this.http.get<any[]>(`${this.apiUrl}/reclamations/mes-reclamations`, { headers: this.headers }).subscribe({
+      next: (data) => this.mesReclamations.set(Array.isArray(data) ? data : []),
+      error: () => { }
+    });
+  }
+
+  protected relancerReclamation(id: number): void {
+    this.http.post(`${this.apiUrl}/reclamations/${id}/relancer`, {}, { headers: this.headers }).subscribe({
+      next: () => this.chargerReclamations(),
+      error: (e) => console.error(e)
+    });
+  }
 }

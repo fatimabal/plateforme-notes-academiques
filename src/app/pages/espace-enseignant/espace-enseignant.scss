@@ -96,10 +96,73 @@
   background: #1d2939;
 }
 
+/* ===== LAYOUT SIDEBAR ===== */
+.admin-layout {
+  display: flex;
+  min-height: calc(100vh - 65px);
+}
+
+.admin-sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: #fff;
+  border-right: 1px solid #eaecf0;
+  padding: 1.5rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  padding: 0.65rem 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #344054;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s;
+  position: relative;
+}
+
+.sidebar-item:hover {
+  background: #f5f7ff;
+  color: #1c5cff;
+}
+
+.sidebar-actif {
+  background: #eef2ff;
+  color: #1c5cff;
+  font-weight: 600;
+}
+
+.sidebar-icone {
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.sidebar-badge {
+  margin-left: auto;
+  background: #ef4444;
+  color: #fff;
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+/* ===== CONTENU PRINCIPAL ===== */
 .contenu {
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 2rem 1.5rem 4rem;
+  flex: 1;
+  min-width: 0;
+  padding: 2rem 2rem 4rem;
+  overflow-y: auto;
 }
 
 .titre-page {
@@ -109,6 +172,7 @@
   margin: 0 0 1.5rem;
 }
 
+/* ===== GRILLE NOTES ===== */
 .grille-principale {
   display: grid;
   grid-template-columns: 22rem 1fr;
@@ -116,7 +180,7 @@
   align-items: start;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1100px) {
   .grille-principale {
     grid-template-columns: 1fr;
   }
@@ -128,6 +192,47 @@
   gap: 1.25rem;
 }
 
+/* ===== FILTRE CLASSES ===== */
+.ligne-classes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+}
+
+.filtre-classe {
+  border: 1px solid #d0d5dd;
+  background: #fff;
+  color: #344054;
+  border-radius: 999px;
+  padding: 0.45rem 1.1rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.filtre-classe:hover {
+  border-color: #98a2b3;
+}
+
+.filtre-classe-actif {
+  background: #1c5cff;
+  border-color: #1c5cff;
+  color: #fff;
+}
+
+.badge-notes-count {
+  display: inline-block;
+  background: #eef2ff;
+  color: #1c5cff;
+  border-radius: 999px;
+  padding: 0.15rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* ===== CARTE ===== */
 .carte {
   background: #fff;
   border-radius: 12px;
@@ -148,7 +253,7 @@
   margin: 0;
 }
 
-/* ---------- Formulaire de saisie ---------- */
+/* ---------- Formulaire ---------- */
 .formulaire {
   display: flex;
   flex-direction: column;
@@ -240,7 +345,7 @@
   background: #f9fafb;
 }
 
-/* ---------- Listes (reclamations, brouillons, validees) ---------- */
+/* ---------- Listes ---------- */
 .liste-reclamations,
 .liste-brouillons {
   list-style: none;
@@ -277,7 +382,7 @@
   color: #667085;
 }
 
-/* ---------- Tableau des notes publiees ---------- */
+/* ---------- Tableau des notes ---------- */
 .table-notes {
   width: 100%;
   border-collapse: collapse;
@@ -341,4 +446,25 @@
   outline: none;
   border-color: #1c5cff;
   box-shadow: 0 0 0 3px rgba(28, 92, 255, 0.15);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .admin-layout {
+    flex-direction: column;
+  }
+
+  .admin-sidebar {
+    width: 100%;
+    flex-direction: row;
+    padding: 0.5rem;
+    overflow-x: auto;
+    border-right: none;
+    border-bottom: 1px solid #eaecf0;
+  }
+
+  .sidebar-item {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
 }

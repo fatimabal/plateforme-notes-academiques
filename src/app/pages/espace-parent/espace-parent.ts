@@ -12,7 +12,7 @@ import html2canvas from 'html2canvas';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './espace-parent.html',
-  styleUrl: '../espace-scolarite/espace-scolarite.scss',
+  styleUrl: './espace-parent.scss',
 })
 export class EspaceParent implements OnInit {
   private readonly http = inject(HttpClient);
@@ -23,6 +23,10 @@ export class EspaceParent implements OnInit {
 
   protected readonly nomParent = `${localStorage.getItem('prenom') ?? ''} ${localStorage.getItem('nom') ?? ''}`.trim() || 'Parent';
 
+  // Onglets
+  protected readonly ongletActif = signal<'notes' | 'profil'>('notes');
+
+  // Données notes/bulletins
   protected readonly notes = signal<any[]>([]);
   protected readonly bulletins = signal<any[]>([]);
   protected readonly semestreSelectionne = signal<string>('tous');
@@ -30,9 +34,7 @@ export class EspaceParent implements OnInit {
   protected readonly pdfEnCours = signal(false);
 
   protected readonly semestres = computed(() => {
-    const tous = this.notes()
-      .map(n => n.semestre)
-      .filter(s => s != null);
+    const tous = this.notes().map(n => n.semestre).filter(s => s != null);
     const uniques = new Map<number, any>();
     for (const s of tous) uniques.set(s.id, s);
     return Array.from(uniques.values()).sort((a, b) => a.id - b.id);
@@ -45,7 +47,6 @@ export class EspaceParent implements OnInit {
   });
 
   protected readonly moyenneGenerale = computed(() => {
-    // Si un bulletin existe pour le semestre sélectionné, utiliser sa moyenne
     const sel = this.semestreSelectionne();
     const bulletins = this.bulletins();
     if (bulletins.length > 0) {
@@ -55,11 +56,8 @@ export class EspaceParent implements OnInit {
       } else {
         bulletin = bulletins.find(b => b.semestre?.id?.toString() === sel);
       }
-      if (bulletin?.moyenne_generale != null) {
-        return bulletin.moyenne_generale;
-      }
+      if (bulletin?.moyenne_generale != null) return bulletin.moyenne_generale;
     }
-    // Sinon calculer depuis les notes
     const n = this.notesFiltrees();
     if (!n.length) return 0;
     const valides = n.filter(note => note.valeur != null && !isNaN(Number(note.valeur)));
@@ -68,36 +66,108 @@ export class EspaceParent implements OnInit {
     return Math.round((total / valides.length) * 100) / 100;
   });
 
-  ngOnInit(): void {
-    this.chargerNotes();
-    this.chargerBulletins();
-    this.notif.charger();
-  }
+  // Profil
+  protected readonly profil = signal<any>(null);
+  protected readonly profilEnEdition = signal(false);
+  protected readonly securiteEnEdition = signal(false);
+  protected readonly securiteErreur = signal<string | null>(null);
+  protected readonly securiteSucces = signal(false);
+  protected nomEdite = '';
+  protected prenomEdite = '';
+  protected professionEditee = '';
+  protected adresseEditee = '';
+  protected lienParentsEdite = '';
+  protected motDePasseEdite = '';
+  protected motDePasseConfirme = '';
 
   private headers(): HttpHeaders {
     return new HttpHeaders({ Authorization: `Bearer ${localStorage.getItem('token')}` });
   }
 
+  ngOnInit(): void {
+    this.chargerNotes();
+    this.chargerBulletins();
+    this.notif.charger();
+    this.chargerProfil();
+  }
+
   private chargerNotes(): void {
-    this.http.get<any>(`${this.apiUrl}/notes/enfant`, { headers: this.headers() })
-      .subscribe({
-        next: (d) => {
-          const liste = Array.isArray(d) ? d : (d.data ?? d.notes ?? []);
-          this.notes.set(liste);
-        },
-        error: () => {}
-      });
+    this.http.get<any>(`${this.apiUrl}/notes/enfant`, { headers: this.headers() }).subscribe({
+      next: (d) => {
+        const liste = Array.isArray(d) ? d : (d.data ?? d.notes ?? []);
+        this.notes.set(liste);
+      },
+      error: () => {}
+    });
   }
 
   private chargerBulletins(): void {
-    this.http.get<any>(`${this.apiUrl}/bulletins/enfant`, { headers: this.headers() })
-      .subscribe({
-        next: (d) => {
-          const liste = Array.isArray(d) ? d : (d.data ?? d.bulletins ?? []);
-          this.bulletins.set(liste);
-        },
-        error: () => {}
-      });
+    this.http.get<any>(`${this.apiUrl}/bulletins/enfant`, { headers: this.headers() }).subscribe({
+      next: (d) => {
+        const liste = Array.isArray(d) ? d : (d.data ?? d.bulletins ?? []);
+        this.bulletins.set(liste);
+      },
+      error: () => {}
+    });
+  }
+
+  private chargerProfil(): void {
+    this.http.get<any>(`${this.apiUrl}/profile`, { headers: this.headers() }).subscribe({
+      next: (data) => {
+        this.profil.set(data);
+        this.nomEdite = data.nom ?? '';
+        this.prenomEdite = data.prenom ?? '';
+        this.professionEditee = data.parent_etudiant?.profession ?? '';
+        this.adresseEditee = data.parent_etudiant?.adresse ?? '';
+        this.lienParentsEdite = data.parent_etudiant?.lienParents ?? '';
+      },
+      error: () => {}
+    });
+  }
+
+  protected sauvegarderProfil(): void {
+    this.http.put(`${this.apiUrl}/profile`, {
+      nom: this.nomEdite,
+      prenom: this.prenomEdite,
+      profession: this.professionEditee,
+      adresse: this.adresseEditee,
+      lienParents: this.lienParentsEdite,
+    }, { headers: this.headers() }).subscribe({
+      next: (data: any) => {
+        this.profil.set(data.user ?? data);
+        localStorage.setItem('nom', this.nomEdite);
+        localStorage.setItem('prenom', this.prenomEdite);
+        this.profilEnEdition.set(false);
+      },
+      error: () => {}
+    });
+  }
+
+  protected enregistrerSecurite(): void {
+    this.securiteErreur.set(null);
+    this.securiteSucces.set(false);
+    if (this.motDePasseEdite && this.motDePasseEdite !== this.motDePasseConfirme) {
+      this.securiteErreur.set('Les mots de passe ne correspondent pas.');
+      return;
+    }
+    if (!this.motDePasseEdite) {
+      this.securiteEnEdition.set(false);
+      return;
+    }
+    this.http.put(`${this.apiUrl}/profile`, {
+      password: this.motDePasseEdite,
+      password_confirmation: this.motDePasseConfirme,
+    }, { headers: this.headers() }).subscribe({
+      next: () => {
+        this.motDePasseEdite = '';
+        this.motDePasseConfirme = '';
+        this.securiteSucces.set(true);
+        setTimeout(() => { this.securiteEnEdition.set(false); this.securiteSucces.set(false); }, 1500);
+      },
+      error: (e) => {
+        this.securiteErreur.set(e.error?.message ?? 'Erreur lors de la mise à jour.');
+      }
+    });
   }
 
   protected async telechargerPDF(): Promise<void> {

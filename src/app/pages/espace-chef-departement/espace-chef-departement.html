@@ -41,46 +41,53 @@
     </div>
   </header>
 
-  <main class="contenu">
-    <h1 class="titre-page">Espace Chef de département</h1>
+  <div class="admin-layout">
 
-    <!-- Onglets -->
-    <div style="display:flex;gap:0.5rem;margin-bottom:2rem;border-bottom:2px solid #e5e7eb;padding-bottom:0;">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
       <button type="button"
-        [style.border-bottom]="ongletActif() === 'tableau-bord' ? '3px solid #1a56db' : '3px solid transparent'"
-        [style.color]="ongletActif() === 'tableau-bord' ? '#1a56db' : '#6b7280'"
-        style="background:none;border:none;border-bottom:3px solid transparent;padding:0.6rem 1.2rem;font-weight:600;cursor:pointer;font-size:0.95rem;"
+        class="sidebar-item"
+        [class.sidebar-actif]="ongletActif() === 'tableau-bord'"
         (click)="ongletActif.set('tableau-bord')">
+        <span class="sidebar-icone">📊</span>
         Tableau de bord
       </button>
       <button type="button"
-        [style.border-bottom]="ongletActif() === 'reclamations' ? '3px solid #1a56db' : '3px solid transparent'"
-        [style.color]="ongletActif() === 'reclamations' ? '#1a56db' : '#6b7280'"
-        style="background:none;border:none;border-bottom:3px solid transparent;padding:0.6rem 1.2rem;font-weight:600;cursor:pointer;font-size:0.95rem;"
+        class="sidebar-item"
+        [class.sidebar-actif]="ongletActif() === 'reclamations'"
         (click)="ongletActif.set('reclamations')">
+        <span class="sidebar-icone">💬</span>
         Réclamations
         @if (reclamations().length > 0) {
-          <span style="background:#ef4444;color:white;border-radius:999px;padding:1px 7px;font-size:0.75rem;margin-left:6px;">{{ reclamations().length }}</span>
+          <span class="sidebar-badge">{{ reclamations().length }}</span>
         }
       </button>
       <button type="button"
-        [style.border-bottom]="ongletActif() === 'journal' ? '3px solid #1a56db' : '3px solid transparent'"
-        [style.color]="ongletActif() === 'journal' ? '#1a56db' : '#6b7280'"
-        style="background:none;border:none;border-bottom:3px solid transparent;padding:0.6rem 1.2rem;font-weight:600;cursor:pointer;font-size:0.95rem;"
+        class="sidebar-item"
+        [class.sidebar-actif]="ongletActif() === 'journal'"
         (click)="ongletActif.set('journal')">
+        <span class="sidebar-icone">📋</span>
         Journal d'audit
         @if (journal().length > 0) {
-          <span style="background:#6b7280;color:white;border-radius:999px;padding:1px 7px;font-size:0.75rem;margin-left:6px;">{{ journal().length }}</span>
+          <span class="sidebar-badge sidebar-badge-gris">{{ journal().length }}</span>
         }
       </button>
       <button type="button"
-        [style.border-bottom]="ongletActif() === 'profil' ? '3px solid #1a56db' : '3px solid transparent'"
-        [style.color]="ongletActif() === 'profil' ? '#1a56db' : '#6b7280'"
-        style="background:none;border:none;border-bottom:3px solid transparent;padding:0.6rem 1.2rem;font-weight:600;cursor:pointer;font-size:0.95rem;"
+        class="sidebar-item"
+        [class.sidebar-actif]="ongletActif() === 'profil'"
         (click)="ongletActif.set('profil')">
+        <span class="sidebar-icone">👤</span>
         Mon profil
       </button>
-    </div>
+    </aside>
+
+  <main class="contenu">
+    <h1 class="titre-page">
+      @if (ongletActif() === 'tableau-bord') { Tableau de bord }
+      @else if (ongletActif() === 'reclamations') { Réclamations }
+      @else if (ongletActif() === 'journal') { Journal d'audit }
+      @else { Mon profil }
+    </h1>
 
     <!-- ===== ONGLET TABLEAU DE BORD ===== -->
     @if (ongletActif() === 'tableau-bord') {
@@ -462,6 +469,7 @@
     } <!-- fin onglet profil -->
 
   </main>
+  </div><!-- fin admin-layout -->
 
   <!-- Modal bulletin ISI -->
   @if (bulletinVu()) {
