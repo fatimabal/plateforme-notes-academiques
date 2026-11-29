@@ -10,6 +10,9 @@ import { EspaceChefDepartement } from './pages/espace-chef-departement/espace-ch
 import { EspaceAdmin } from './pages/espace-admin/espace-admin';
 import { EspaceScolarite } from './pages/espace-scolarite/espace-scolarite';
 import { authGuard } from './core/auth.guard';
+import { MotDePasseOublie } from './pages/mot-de-passe-oublie/mot-de-passe-oublie';
+import { ReinitialiserMotDePasse } from './pages/reinitialiser-mot-de-passe/reinitialiser-mot-de-passe';
+
 export const routes: Routes = [
   { path: 'login', component: Login },
   { path: 'inscription', component: Inscription },
@@ -22,5 +25,8 @@ export const routes: Routes = [
   { path: 'espace-admin', component: EspaceAdmin, canActivate: [authGuard] },
   { path: 'espace-scolarite', component: EspaceScolarite, canActivate: [authGuard] },
   { path: '', redirectTo: 'login', pathMatch: 'full' },
+  { path: 'mot-de-passe-oublie', component: MotDePasseOublie },
+{ path: 'reinitialiser-mot-de-passe', component: ReinitialiserMotDePasse },
   { path: '**', redirectTo: 'login' },
+
 ];

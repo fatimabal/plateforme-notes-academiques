@@ -1,0 +1,46 @@
+<div class="ecran">
+  <section class="carte">
+    <div class="entete-carte">
+      <span class="logo" aria-hidden="true">ISI</span>
+      <h1 class="titre-carte">Nouveau mot de passe</h1>
+    </div>
+
+    @if (!reinitialise()) {
+      <p class="soustitre-carte">Choisissez un nouveau mot de passe pour votre compte.</p>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="formulaire">
+        <div class="champ">
+          <label for="password">Nouveau mot de passe</label>
+          <input id="password" type="password" formControlName="password" placeholder="Minimum 8 caractères" />
+          @if (form.controls.password.invalid && form.controls.password.touched) {
+            <p class="erreur-champ">Le mot de passe doit contenir au moins 8 caractères.</p>
+          }
+        </div>
+
+        <div class="champ">
+          <label for="confirmation">Confirmer le mot de passe</label>
+          <input id="confirmation" type="password" formControlName="confirmation" placeholder="Répétez le mot de passe" />
+          @if (form.errors?.['motsDePasseDifferents'] && form.controls.confirmation.touched) {
+            <p class="erreur-champ">Les mots de passe ne correspondent pas.</p>
+          }
+        </div>
+
+        @if (erreur()) {
+          <p class="erreur-globale" role="alert">{{ erreur() }}</p>
+        }
+
+        <button type="submit" class="bouton-principal" [disabled]="chargement()">
+          {{ chargement() ? 'Réinitialisation…' : 'Réinitialiser le mot de passe' }}
+        </button>
+      </form>
+
+    } @else {
+      <div class="confirmation">
+        <p class="texte-confirmation">
+          ✅ Votre mot de passe a été réinitialisé avec succès. Vous pouvez maintenant vous connecter.
+        </p>
+        <a routerLink="/login" class="bouton-principal bouton-lien">Se connecter</a>
+      </div>
+    }
+  </section>
+</div>

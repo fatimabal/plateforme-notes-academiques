@@ -1,0 +1,41 @@
+<div class="ecran">
+  <section class="carte">
+    <div class="entete-carte">
+      <span class="logo" aria-hidden="true">ISI</span>
+      <h1 class="titre-carte">Mot de passe oublié</h1>
+    </div>
+
+    @if (!emailEnvoye()) {
+      <p class="soustitre-carte">Entrez votre adresse email pour recevoir un lien de réinitialisation.</p>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="formulaire">
+        <div class="champ">
+          <label for="email">Adresse email</label>
+          <input id="email" type="email" formControlName="email" placeholder="votre@email.com" />
+          @if (form.controls.email.invalid && form.controls.email.touched) {
+            <p class="erreur-champ">Entrez une adresse e-mail valide.</p>
+          }
+        </div>
+
+        @if (erreur()) {
+          <p class="erreur-globale" role="alert">{{ erreur() }}</p>
+        }
+
+        <button type="submit" class="bouton-principal" [disabled]="chargement()">
+          {{ chargement() ? 'Envoi en cours…' : 'Envoyer le lien' }}
+        </button>
+
+        <a routerLink="/login" class="lien-discret">Retour à la connexion</a>
+      </form>
+
+    } @else {
+      <div class="confirmation">
+        <p class="texte-confirmation">
+          ✅ Un lien de réinitialisation a été envoyé à <strong>{{ form.value.email }}</strong>.<br><br>
+          Vérifiez votre boîte mail (et vos spams). Le lien est valable <strong>60 minutes</strong>.
+        </p>
+        <a routerLink="/login" class="bouton-principal bouton-lien">Retour à la connexion</a>
+      </div>
+    }
+  </section>
+</div>
