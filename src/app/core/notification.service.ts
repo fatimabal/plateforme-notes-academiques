@@ -1,9 +1,10 @@
 import { Injectable, signal } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { environment } from '../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
-  private apiUrl = 'http://localhost:8000/api';
+  private apiUrl = environment.apiUrl;
   notifications = signal<any[]>([]);
   nonLues = signal<number>(0);
 
@@ -32,3 +33,4 @@ export class NotificationService {
     });
   }
 }
+

@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { NotificationService } from '../../core/notification.service';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
+import { environment } from '../../environments/environment';
 
 const SEUIL_DIFFICULTE = 13;
 
@@ -17,7 +18,7 @@ const SEUIL_DIFFICULTE = 13;
 })
 export class EspaceChefDepartement implements OnInit {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8000/api';
+  private readonly apiUrl = environment.apiUrl;
   protected readonly notif = inject(NotificationService);
   protected afficherNotifs = signal(false);
 

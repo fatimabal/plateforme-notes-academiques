@@ -4,6 +4,7 @@ import { Component, computed, inject, signal, OnInit } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { NotificationService } from '../../core/notification.service';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-espace-enseignant',
@@ -14,7 +15,7 @@ import { NotificationService } from '../../core/notification.service';
 export class EspaceEnseignant implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly fb = inject(FormBuilder);
-  private readonly apiUrl = 'http://localhost:8000/api';
+  private readonly apiUrl = environment.apiUrl;
   protected readonly notif = inject(NotificationService);
   protected afficherNotifs = signal(false);
 

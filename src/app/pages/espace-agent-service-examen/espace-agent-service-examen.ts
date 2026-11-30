@@ -4,6 +4,7 @@ import { Component, computed, inject, signal, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NotificationService } from '../../core/notification.service';
 import { FormsModule } from '@angular/forms';
+import { environment } from '../../environments/environment';
 @Component({
   selector: 'app-espace-agent-service-examen',
   imports: [CommonModule, RouterLink, FormsModule],
@@ -12,7 +13,7 @@ import { FormsModule } from '@angular/forms';
 })
 export class EspaceAgentServiceExamen implements OnInit {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8000/api';
+  private readonly apiUrl = environment.apiUrl;
   protected readonly notif = inject(NotificationService);
   protected afficherNotifs = signal(false);
   protected afficherFormulaireExamen = signal(false);
