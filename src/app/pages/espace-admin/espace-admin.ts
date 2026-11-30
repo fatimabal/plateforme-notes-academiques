@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule,DatePipe } from '@angular/common';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Component, computed, effect, inject, signal, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -6,6 +6,7 @@ import { NotificationService } from '../../core/notification.service';
 import { RouterLink } from '@angular/router';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-espace-admin',
@@ -16,7 +17,7 @@ import html2canvas from 'html2canvas';
 })
 export class EspaceAdmin implements OnInit {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8000/api';
+private readonly apiUrl = environment.apiUrl;
   protected readonly notif = inject(NotificationService);
 
   protected readonly nomActeur = `${localStorage.getItem('prenom') ?? ''} ${localStorage.getItem('nom') ?? ''}`.trim() || 'Administrateur';
@@ -157,6 +158,40 @@ export class EspaceAdmin implements OnInit {
   protected bulletinVu = signal<any>(null);
   protected pdfEnCours = signal(false);
 
+  // ── Navigation sidebar ──
+  protected readonly sectionActive = signal<'tableau' | 'comptes' | 'import' | 'donnees' | 'bulletins' | 'journal' | 'profil'>('tableau');
+
+  // ── Import Léa ──
+  protected readonly importEtat = signal<Record<string, { ok: boolean; message: string }>>({});
+
+  protected importerFichier(event: Event, type: string): void {
+    const input = event.target as HTMLInputElement;
+    const fichier = input.files?.[0];
+    if (!fichier) return;
+    const formData = new FormData();
+    formData.append('fichier', fichier);
+    this.http.post<any>(`${this.apiUrl}/import/${type}`, formData, { headers: new HttpHeaders({ Authorization: `Bearer ${localStorage.getItem('token')}` }) })
+      .subscribe({
+        next: (res) => {
+          this.importEtat.update(e => ({ ...e, [type]: { ok: true, message: res.message ?? `${res.importes ?? '?'} enregistrement(s) importé(s)` } }));
+          this.chargerTout();
+        },
+        error: (err) => {
+          this.importEtat.update(e => ({ ...e, [type]: { ok: false, message: err.error?.message ?? 'Erreur lors de l\'import.' } }));
+        }
+      });
+    input.value = '';
+  }
+
+  // ── Profil ──
+  protected readonly profil = signal<any>(null);
+  protected readonly profilOuvert = signal(false);
+  protected readonly profilEnEdition = signal(false);
+  protected nomProfil = '';
+  protected prenomProfil = '';
+  protected motDePasseProfil = '';
+  protected motDePasseProfilConfirme = '';
+
   protected voirDetails(c: any): void {
     this.detailsUtilisateur.set(c);
   }
@@ -177,6 +212,7 @@ export class EspaceAdmin implements OnInit {
 
   ngOnInit(): void {
     this.chargerTout();
+    this.chargerProfil();
     const saved = sessionStorage.getItem('admin_semestre_generation');
     console.log('saved:', saved);
     if (saved) {
@@ -231,8 +267,11 @@ export class EspaceAdmin implements OnInit {
   private chargerJournal(): void {
     this.http.get<any>(`${this.apiUrl}/journal`, { headers: this.headers() })
       .subscribe({
-        next: (data) => this.journalApi.set(Array.isArray(data) ? data : (data?.data ?? [])),
-        error: () => this.journalApi.set([])
+        next: (data) => {
+          console.log('journal admin:', data);
+          this.journalApi.set(Array.isArray(data) ? data : (data?.data ?? []));
+        },
+        error: (e) => { console.log('erreur journal:', e); this.journalApi.set([]); }
       });
   }
 
@@ -322,6 +361,7 @@ export class EspaceAdmin implements OnInit {
       email: this.nouvelEmail,
       password: 'Password123!',
       password_confirmation: 'Password123!',
+      actif: true,
       role: this.nouveauRole,
       specialite: this.nouveauSpecialite,
       grade: this.nouveauGrade,
@@ -620,5 +660,43 @@ export class EspaceAdmin implements OnInit {
     } finally {
       this.pdfEnCours.set(false);
     }
+  }
+
+  // ── Profil ──
+  private chargerProfil(): void {
+    this.http.get<any>(`${this.apiUrl}/profile`, { headers: this.headers() }).subscribe({
+      next: (data) => {
+        this.profil.set(data);
+        this.nomProfil = data.nom ?? '';
+        this.prenomProfil = data.prenom ?? '';
+      },
+      error: () => { }
+    });
+  }
+
+  protected sauvegarderProfil(): void {
+    const body: any = {
+      nom: this.nomProfil,
+      prenom: this.prenomProfil,
+    };
+    if (this.motDePasseProfil) {
+      if (this.motDePasseProfil !== this.motDePasseProfilConfirme) {
+        alert('Les mots de passe ne correspondent pas.');
+        return;
+      }
+      body.password = this.motDePasseProfil;
+      body.password_confirmation = this.motDePasseProfilConfirme;
+    }
+    this.http.put(`${this.apiUrl}/profile`, body, { headers: this.headers() }).subscribe({
+      next: (data: any) => {
+        this.profil.set(data.user ?? data);
+        localStorage.setItem('nom', this.nomProfil);
+        localStorage.setItem('prenom', this.prenomProfil);
+        this.motDePasseProfil = '';
+        this.motDePasseProfilConfirme = '';
+        this.profilEnEdition.set(false);
+      },
+      error: () => { }
+    });
   }
 }
