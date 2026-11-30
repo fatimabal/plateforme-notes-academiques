@@ -4,7 +4,7 @@ import { Component, computed, inject, signal, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NotificationService } from '../../core/notification.service';
 import { FormsModule } from '@angular/forms';
-import { environment } from '../../environments/environment';
+import { environment } from '../../../environments/environment';
 @Component({
   selector: 'app-espace-agent-service-examen',
   imports: [CommonModule, RouterLink, FormsModule],

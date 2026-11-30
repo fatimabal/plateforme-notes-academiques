@@ -6,7 +6,7 @@ import { NotificationService } from '../../core/notification.service';
 import { RouterLink } from '@angular/router';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
-import { environment } from '../../environments/environment';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-espace-admin',
