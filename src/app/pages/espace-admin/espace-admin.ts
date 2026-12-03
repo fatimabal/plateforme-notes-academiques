@@ -189,6 +189,8 @@ private readonly apiUrl = environment.apiUrl;
   protected readonly profilEnEdition = signal(false);
   protected nomProfil = '';
   protected prenomProfil = '';
+  protected emailProfil = '';
+  protected telephoneProfil = '';
   protected motDePasseProfil = '';
   protected motDePasseProfilConfirme = '';
 
@@ -669,6 +671,8 @@ private readonly apiUrl = environment.apiUrl;
         this.profil.set(data);
         this.nomProfil = data.nom ?? '';
         this.prenomProfil = data.prenom ?? '';
+        this.emailProfil = data.email ?? '';
+        this.telephoneProfil = data.telephone ?? '';
       },
       error: () => { }
     });
@@ -678,6 +682,7 @@ private readonly apiUrl = environment.apiUrl;
     const body: any = {
       nom: this.nomProfil,
       prenom: this.prenomProfil,
+      telephone: this.telephoneProfil,
     };
     if (this.motDePasseProfil) {
       if (this.motDePasseProfil !== this.motDePasseProfilConfirme) {
@@ -689,7 +694,9 @@ private readonly apiUrl = environment.apiUrl;
     }
     this.http.put(`${this.apiUrl}/profile`, body, { headers: this.headers() }).subscribe({
       next: (data: any) => {
-        this.profil.set(data.user ?? data);
+        const u = data.user ?? data;
+        this.profil.set(u);
+        this.telephoneProfil = u.telephone ?? this.telephoneProfil;
         localStorage.setItem('nom', this.nomProfil);
         localStorage.setItem('prenom', this.prenomProfil);
         this.motDePasseProfil = '';

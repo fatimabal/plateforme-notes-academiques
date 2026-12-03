@@ -801,6 +801,10 @@
             <p style="margin:0;font-size:0.72rem;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;font-weight:600;">Rôle</p>
             <p style="margin:0.25rem 0 0;font-weight:700;color:#111;">Administrateur</p>
           </div>
+          <div style="background:#f8faff;border-radius:8px;padding:0.75rem 1rem;">
+            <p style="margin:0;font-size:0.72rem;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;font-weight:600;">T&eacute;l&eacute;phone</p>
+            <p style="margin:0.25rem 0 0;font-weight:700;color:#111;">{{ profil()?.telephone ?? '—' }}</p>
+          </div>
         </div>
         } @else {
         <h2 class="titre-carte" style="margin-bottom:1.25rem;">Modifier mon profil</h2>
@@ -812,6 +816,14 @@
           <div class="champ">
             <label>Nom</label>
             <input type="text" [(ngModel)]="nomProfil" [ngModelOptions]="{standalone:true}" />
+          </div>
+          <div class="champ">
+            <label>Email</label>
+            <input type="email" [value]="emailProfil" readonly style="background:#f3f4f6;cursor:not-allowed;" />
+          </div>
+          <div class="champ">
+            <label>T&eacute;l&eacute;phone</label>
+            <input type="tel" [(ngModel)]="telephoneProfil" [ngModelOptions]="{standalone:true}" />
           </div>
           <div class="champ">
             <label>Nouveau mot de passe <span style="font-size:0.8rem;color:#888;">(laisser vide pour ne pas changer)</span></label>
