@@ -16,24 +16,27 @@
         <button type="button" class="bouton-reset" (click)="afficherNotifs.set(!afficherNotifs())">
           🔔
           @if (notif.nonLues() > 0) {
-            <span class="badge-notif">{{ notif.nonLues() }}</span>
+          <span class="badge-notif">{{ notif.nonLues() }}</span>
           }
         </button>
         @if (afficherNotifs()) {
-          <div class="dropdown-notifs" style="position:absolute; right:0; top:40px; width:320px; background:white; border:1px solid #ddd; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15); z-index:999; padding:8px;">
-            <p style="font-weight:bold; padding:8px; border-bottom:1px solid #eee;">Notifications</p>
-            @if (notif.notifications().length === 0) {
-              <p style="padding:12px; color:#888;">Aucune notification</p>
-            }
-            @for (n of notif.notifications(); track n.id) {
-              <div style="padding:10px 8px; border-bottom:1px solid #f0f0f0; font-size:13px;">
-                {{ n.data.message }}
-              </div>
-            }
-            <button type="button" style="width:100%; padding:8px; background:#f5f5f5; border:none; cursor:pointer; border-radius:0 0 8px 8px;" (click)="notif.marquerLues()">
-              Tout marquer comme lu
-            </button>
+        <div class="dropdown-notifs"
+          style="position:absolute; right:0; top:40px; width:320px; background:white; border:1px solid #ddd; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15); z-index:999; padding:8px;">
+          <p style="font-weight:bold; padding:8px; border-bottom:1px solid #eee;">Notifications</p>
+          @if (notif.notifications().length === 0) {
+          <p style="padding:12px; color:#888;">Aucune notification</p>
+          }
+          @for (n of notif.notifications(); track n.id) {
+          <div style="padding:10px 8px; border-bottom:1px solid #f0f0f0; font-size:13px;">
+            {{ n.data.message }}
           </div>
+          }
+          <button type="button"
+            style="width:100%; padding:8px; background:#f5f5f5; border:none; cursor:pointer; border-radius:0 0 8px 8px;"
+            (click)="notif.marquerLues()">
+            Tout marquer comme lu
+          </button>
+        </div>
         }
       </div>
       <button type="button" class="bouton-reset">↻ Reset</button>
@@ -45,68 +48,56 @@
 
     <!-- Sidebar -->
     <aside class="admin-sidebar">
-      <button type="button"
-        class="sidebar-item"
-        [class.sidebar-actif]="ongletActif() === 'tableau-bord'"
+      <button type="button" class="sidebar-item" [class.sidebar-actif]="ongletActif() === 'tableau-bord'"
         (click)="ongletActif.set('tableau-bord')">
         <span class="sidebar-icone">📊</span>
         Tableau de bord
       </button>
-      <button type="button"
-        class="sidebar-item"
-        [class.sidebar-actif]="ongletActif() === 'reclamations'"
+      <button type="button" class="sidebar-item" [class.sidebar-actif]="ongletActif() === 'reclamations'"
         (click)="ongletActif.set('reclamations')">
         <span class="sidebar-icone">💬</span>
         Réclamations
         @if (reclamations().length > 0) {
-          <span class="sidebar-badge">{{ reclamations().length }}</span>
+        <span class="sidebar-badge">{{ reclamations().length }}</span>
         }
       </button>
-      <button type="button"
-        class="sidebar-item"
-        [class.sidebar-actif]="ongletActif() === 'journal'"
+      <button type="button" class="sidebar-item" [class.sidebar-actif]="ongletActif() === 'journal'"
         (click)="ongletActif.set('journal')">
         <span class="sidebar-icone">📋</span>
         Journal d'audit
         @if (journal().length > 0) {
-          <span class="sidebar-badge sidebar-badge-gris">{{ journal().length }}</span>
+        <span class="sidebar-badge sidebar-badge-gris">{{ journal().length }}</span>
         }
       </button>
-      <button type="button"
-        class="sidebar-item"
-        [class.sidebar-actif]="ongletActif() === 'profil'"
+      <button type="button" class="sidebar-item" [class.sidebar-actif]="ongletActif() === 'profil'"
         (click)="ongletActif.set('profil')">
         <span class="sidebar-icone">👤</span>
         Mon profil
       </button>
     </aside>
 
-  <main class="contenu">
-    <h1 class="titre-page">
-      @if (ongletActif() === 'tableau-bord') { Tableau de bord }
-      @else if (ongletActif() === 'reclamations') { Réclamations }
-      @else if (ongletActif() === 'journal') { Journal d'audit }
-      @else { Mon profil }
-    </h1>
+    <main class="contenu">
+      <h1 class="titre-page">
+        @if (ongletActif() === 'tableau-bord') { Tableau de bord }
+        @else if (ongletActif() === 'reclamations') { Réclamations }
+        @else if (ongletActif() === 'journal') { Journal d'audit }
+        @else { Mon profil }
+      </h1>
 
-    <!-- ===== ONGLET TABLEAU DE BORD ===== -->
-    @if (ongletActif() === 'tableau-bord') {
+      <!-- ===== ONGLET TABLEAU DE BORD ===== -->
+      @if (ongletActif() === 'tableau-bord') {
 
-    <div class="ligne-semestres">
-      <span class="label-semestres">Semestre :</span>
-      @for (s of semestres(); track s) {
-        <button
-          type="button"
-          class="semestre"
-          [class.semestre-actif]="s === semestreSelectionne()?.libelle"
-          (click)="selectionnerSemestre(s)"
-        >
+      <div class="ligne-semestres">
+        <span class="label-semestres">Semestre :</span>
+        @for (s of semestres(); track s) {
+        <button type="button" class="semestre" [class.semestre-actif]="s === semestreSelectionne()?.libelle"
+          (click)="selectionnerSemestre(s)">
           {{ s }}
         </button>
-      }
-    </div>
+        }
+      </div>
 
-    @if (tableauBord(); as t) {
+      @if (tableauBord(); as t) {
       <div class="grille-stats">
         <div class="carte-stat">
           <p class="label-stat"><span class="icone-stat">%</span> Taux de réussite</p>
@@ -139,11 +130,11 @@
             </thead>
             <tbody>
               @for (c of t.moyennesParClasse; track c.classe) {
-                <tr>
-                  <td class="nom-fort">{{ c.classe }}</td>
-                  <td>{{ c.etudiants }}</td>
-                  <td class="moyenne">{{ c.moyenne }}/20</td>
-                </tr>
+              <tr>
+                <td class="nom-fort">{{ c.classe }}</td>
+                <td>{{ c.etudiants }}</td>
+                <td class="moyenne">{{ c.moyenne }}/20</td>
+              </tr>
               }
             </tbody>
           </table>
@@ -153,13 +144,13 @@
           <h2 class="titre-carte">Distribution des notes</h2>
           <div class="liste-distribution">
             @for (d of t.distribution; track d.tranche) {
-              <div class="ligne-distribution">
-                <span class="label-distribution">{{ d.tranche }}</span>
-                <div class="piste-distribution">
-                  <div class="barre-distribution" [style.width.%]="largeurBarre(d.count)"></div>
-                </div>
-                <span class="valeur-distribution">{{ d.count }}</span>
+            <div class="ligne-distribution">
+              <span class="label-distribution">{{ d.tranche }}</span>
+              <div class="piste-distribution">
+                <div class="barre-distribution" [style.width.%]="largeurBarre(d.count)"></div>
               </div>
+              <span class="valeur-distribution">{{ d.count }}</span>
+            </div>
             }
           </div>
         </section>
@@ -179,12 +170,12 @@
             </thead>
             <tbody>
               @for (m of t.moyennesParModule; track m.module) {
-                <tr>
-                  <td>{{ m.module }}</td>
-                  <td>{{ m.moyenneDevoir != null ? m.moyenneDevoir + '/20' : '—' }}</td>
-                  <td>{{ m.moyenneExamen != null ? m.moyenneExamen + '/20' : '—' }}</td>
-                  <td class="moyenne">{{ m.moyenne }}/20</td>
-                </tr>
+              <tr>
+                <td>{{ m.module }}</td>
+                <td>{{ m.moyenneDevoir != null ? m.moyenneDevoir + '/20' : '—' }}</td>
+                <td>{{ m.moyenneExamen != null ? m.moyenneExamen + '/20' : '—' }}</td>
+                <td class="moyenne">{{ m.moyenne }}/20</td>
+              </tr>
               }
             </tbody>
           </table>
@@ -196,75 +187,76 @@
           <p class="titre-groupe titre-groupe-hausse">↗ Meilleures performances</p>
           <ul class="liste-points">
             @for (m of meilleuresPerformances(); track m.module) {
-              <li>{{ m.module }} — <strong>{{ m.moyenne }}/20</strong></li>
+            <li>{{ m.module }} — <strong>{{ m.moyenne }}/20</strong></li>
             }
           </ul>
 
           <p class="titre-groupe titre-groupe-baisse">↘ Modules les plus faibles</p>
           <ul class="liste-points">
             @for (m of modulesLesPlusFaibles(); track m.module) {
-              <li>{{ m.module }} — <strong>{{ m.moyenne }}/20</strong></li>
+            <li>{{ m.module }} — <strong>{{ m.moyenne }}/20</strong></li>
             }
           </ul>
 
           <p class="titre-groupe titre-groupe-alerte">Étudiants nécessitant une attention</p>
           @if (classesEnDifficulte().length === 0) {
-            <p class="etat-vide">Aucun étudiant en difficulté identifié.</p>
+          <p class="etat-vide">Aucun étudiant en difficulté identifié.</p>
           } @else {
-            <ul class="liste-points">
-              @for (c of classesEnDifficulte(); track c.classe) {
-                <li>{{ c.etudiants }} étudiant(s) en difficulté en {{ c.classe }} (moyenne {{ c.moyenne }}/20).</li>
-              }
-            </ul>
+          <ul class="liste-points">
+            @for (c of classesEnDifficulte(); track c.classe) {
+            <li>{{ c.etudiants }} étudiant(s) en difficulté en {{ c.classe }} (moyenne {{ c.moyenne }}/20).</li>
+            }
+          </ul>
           }
         </section>
       </div>
-    } @else {
-      <p class="etat-vide">Aucune donnée disponible pour ce semestre.</p>
-    }
-
-    <!-- Section bulletins -->
-    @if (bulletins().length > 0) {
-    <section class="carte" style="margin-top:2rem;">
-      <h2 class="titre-carte">Bulletins des étudiants</h2>
-      <table class="table-donnees">
-        <thead>
-          <tr>
-            <th>Étudiant</th>
-            <th>Semestre</th>
-            <th>Moyenne</th>
-            <th>Mention</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (b of bulletins(); track b.id) {
-          <tr>
-            <td class="nom-fort">{{ b.etudiant?.user ? (b.etudiant.user.prenom + ' ' + b.etudiant.user.nom) : '—' }}</td>
-            <td>{{ b.semestre?.libelle ?? '—' }}</td>
-            <td class="moyenne">{{ b.moyenne_generale }}/20</td>
-            <td>{{ b.mention ?? '—' }}</td>
-            <td>
-              <button type="button" class="bouton-reclamer" (click)="bulletinVu.set(b)">
-                Voir le bulletin
-              </button>
-            </td>
-          </tr>
-          }
-        </tbody>
-      </table>
-    </section>
-    } <!-- fin @if bulletins -->
-
-    } <!-- fin onglet tableau de bord -->
-
-    <!-- ===== ONGLET RÉCLAMATIONS ===== -->
-    @if (ongletActif() === 'reclamations') {
-    <section class="carte">
-      <h2 class="titre-carte">Réclamations des étudiants</h2>
-      @if (reclamations().length === 0) {
-        <p class="etat-vide">Aucune réclamation pour le moment.</p>
       } @else {
+      <p class="etat-vide">Aucune donnée disponible pour ce semestre.</p>
+      }
+
+      <!-- Section bulletins -->
+      @if (bulletins().length > 0) {
+      <section class="carte" style="margin-top:2rem;">
+        <h2 class="titre-carte">Bulletins des étudiants</h2>
+        <table class="table-donnees">
+          <thead>
+            <tr>
+              <th>Étudiant</th>
+              <th>Semestre</th>
+              <th>Moyenne</th>
+              <th>Mention</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (b of bulletins(); track b.id) {
+            <tr>
+              <td class="nom-fort">{{ b.etudiant?.user ? (b.etudiant.user.prenom + ' ' + b.etudiant.user.nom) : '—' }}
+              </td>
+              <td>{{ b.semestre?.libelle ?? '—' }}</td>
+              <td class="moyenne">{{ b.moyenne_generale }}/20</td>
+              <td>{{ b.mention ?? '—' }}</td>
+              <td>
+                <button type="button" class="bouton-reclamer" (click)="bulletinVu.set(b)">
+                  Voir le bulletin
+                </button>
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+      } <!-- fin @if bulletins -->
+
+      } <!-- fin onglet tableau de bord -->
+
+      <!-- ===== ONGLET RÉCLAMATIONS ===== -->
+      @if (ongletActif() === 'reclamations') {
+      <section class="carte">
+        <h2 class="titre-carte">Réclamations des étudiants</h2>
+        @if (reclamations().length === 0) {
+        <p class="etat-vide">Aucune réclamation pour le moment.</p>
+        } @else {
         <table class="table-donnees">
           <thead>
             <tr>
@@ -277,48 +269,49 @@
           </thead>
           <tbody>
             @for (r of reclamations(); track r.id) {
-              <tr>
-                <td class="nom-fort">{{ r.etudiant?.user ? (r.etudiant.user.prenom + ' ' + r.etudiant.user.nom) : '—' }}</td>
-                <td>{{ r.note?.matiere?.libelle ?? '—' }}</td>
-                <td>{{ r.motif ?? '—' }}</td>
-                <td>
-                  @if (r.statut === 'en_attente') {
-                    <span style="color:#d97706;font-weight:600;">En attente</span>
-                  } @else if (r.statut === 'traitee') {
-                    <span style="color:#166534;font-weight:600;">Traitée</span>
-                  } @else if (r.statut === 'relancee') {
-                    <span style="color:#1a56db;font-weight:600;">Relancée</span>
-                  } @else {
-                    <span>{{ r.statut }}</span>
-                  }
-                </td>
-                <td>
-                  @if (r.statut !== 'traitee') {
-                    <button type="button" class="bouton-reclamer"
-                      (click)="traiterReclamation(r.id, 'traitee')">
-                      Marquer traitée
-                    </button>
-                  } @else {
-                    <span style="color:#9ca3af;font-size:0.85rem;">—</span>
-                  }
-                </td>
-              </tr>
+            <tr>
+              <td class="nom-fort">{{ r.etudiant?.user ? (r.etudiant.user.prenom + ' ' + r.etudiant.user.nom) : '—' }}
+              </td>
+              <td>{{ r.note?.matiere?.libelle ?? '—' }}</td>
+              <td>{{ r.motif ?? '—' }}</td>
+              <td>
+                @if (r.statut === 'en_attente') {
+                <span style="color:#d97706;font-weight:600;">En attente</span>
+                } @else if (r.statut === 'traitee') {
+                <span style="color:#166534;font-weight:600;">Traitée</span>
+                } @else if (r.statut === 'relancee') {
+                <span style="color:#1a56db;font-weight:600;">Relancée</span>
+                } @else {
+                <span>{{ r.statut }}</span>
+                }
+              </td>
+              <td>
+                @if (r.statut !== 'traitee') {
+                <button type="button" class="bouton-reclamer" (click)="traiterReclamation(r.id, 'relancee')">
+                  Relancer
+                </button>
+                } @else {
+                <span style="color:#9ca3af;font-size:0.85rem;">—</span>
+                }
+              </td>
+            </tr>
             }
           </tbody>
         </table>
-      }
-    </section>
-    } <!-- fin onglet réclamations -->
+        }
+      </section>
+      } <!-- fin onglet réclamations -->
 
-    <!-- ===== ONGLET JOURNAL D'AUDIT ===== -->
-    @if (ongletActif() === 'journal') {
-    <section class="carte">
-      <h2 class="titre-carte">Journal d'audit</h2>
-      <p style="font-size:0.9rem;color:#6b7280;margin-bottom:1rem;">Historique des modifications de notes suite aux réclamations.</p>
+      <!-- ===== ONGLET JOURNAL D'AUDIT ===== -->
+      @if (ongletActif() === 'journal') {
+      <section class="carte">
+        <h2 class="titre-carte">Journal d'audit</h2>
+        <p style="font-size:0.9rem;color:#6b7280;margin-bottom:1rem;">Historique des modifications de notes suite aux
+          réclamations.</p>
 
-      @if (journal().length === 0) {
+        @if (journal().length === 0) {
         <p style="text-align:center;color:#9ca3af;padding:2rem;">Aucune modification enregistrée.</p>
-      } @else {
+        } @else {
         <table class="table-comptes" style="font-size:0.88rem;">
           <thead>
             <tr>
@@ -333,48 +326,53 @@
           </thead>
           <tbody>
             @for (h of journal(); track h.id) {
-              <tr>
-                <td style="white-space:nowrap;">{{ h.dateAction | date:'dd/MM/yyyy HH:mm' }}</td>
-                <td>
-                  @if (h.note?.etudiant?.user) {
-                    {{ h.note.etudiant.user.prenom }} {{ h.note.etudiant.user.nom }}
-                  } @else { — }
-                </td>
-                <td>{{ h.note?.matiere?.libelle ?? '—' }}</td>
-                <td style="text-align:center;color:#b91c1c;font-weight:600;">{{ h.ancienneValeur }}/20</td>
-                <td style="text-align:center;color:#166534;font-weight:600;">{{ h.nouvelleValeur }}/20</td>
-                <td>
-                  @if (h.user) {
-                    {{ h.user.prenom }} {{ h.user.nom }}
-                    <span style="font-size:0.78rem;color:#6b7280;">({{ h.user.role }})</span>
-                  } @else { — }
-                </td>
-                <td>
-                  <span style="font-size:0.78rem;background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:999px;">{{ h.typeAction }}</span>
-                </td>
-              </tr>
+            <tr>
+              <td style="white-space:nowrap;">{{ h.dateAction | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td>
+                @if (h.note?.etudiant?.user) {
+                {{ h.note.etudiant.user.prenom }} {{ h.note.etudiant.user.nom }}
+                } @else { — }
+              </td>
+              <td>{{ h.note?.matiere?.libelle ?? '—' }}</td>
+              <td style="text-align:center;color:#b91c1c;font-weight:600;">{{ h.ancienneValeur }}/20</td>
+              <td style="text-align:center;color:#166534;font-weight:600;">{{ h.nouvelleValeur }}/20</td>
+              <td>
+                @if (h.user) {
+                {{ h.user.prenom }} {{ h.user.nom }}
+                <span style="font-size:0.78rem;color:#6b7280;">({{ h.user.role }})</span>
+                } @else { — }
+              </td>
+              <td>
+                <span style="font-size:0.78rem;background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:999px;">{{
+                  h.typeAction }}</span>
+              </td>
+            </tr>
             }
           </tbody>
         </table>
-      }
-    </section>
-    } <!-- fin onglet journal -->
+        }
+      </section>
+      } <!-- fin onglet journal -->
 
-    <!-- ===== ONGLET MON PROFIL ===== -->
-    @if (ongletActif() === 'profil') {
-    <section class="carte" style="max-width:600px;">
-      <h2 class="titre-carte">Mon profil</h2>
+      <!-- ===== ONGLET MON PROFIL ===== -->
+      @if (ongletActif() === 'profil') {
+      <section class="carte" style="max-width:600px;">
+        <h2 class="titre-carte">Mon profil</h2>
 
-      @if (messageSuccesProfil()) {
-        <p style="color:#166534;background:#dcfce7;padding:0.6rem 1rem;border-radius:6px;margin-bottom:1rem;">{{ messageSuccesProfil() }}</p>
-      }
-      @if (messageErreurProfil()) {
-        <p style="color:#b91c1c;background:#fee2e2;padding:0.6rem 1rem;border-radius:6px;margin-bottom:1rem;">{{ messageErreurProfil() }}</p>
-      }
+        @if (messageSuccesProfil()) {
+        <p style="color:#166534;background:#dcfce7;padding:0.6rem 1rem;border-radius:6px;margin-bottom:1rem;">{{
+          messageSuccesProfil() }}</p>
+        }
+        @if (messageErreurProfil()) {
+        <p style="color:#b91c1c;background:#fee2e2;padding:0.6rem 1rem;border-radius:6px;margin-bottom:1rem;">{{
+          messageErreurProfil() }}</p>
+        }
 
-      @if (!enEditionProfil()) {
+        @if (!enEditionProfil()) {
         <!-- Informations personnelles -->
-        <p style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#6b7280;margin:0 0 0.5rem;">Informations personnelles</p>
+        <p
+          style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#6b7280;margin:0 0 0.5rem;">
+          Informations personnelles</p>
         <div style="display:grid;gap:0.75rem;font-size:0.95rem;margin-bottom:1.5rem;">
           <div><strong>Nom :</strong> {{ profil()?.nom ?? '—' }}</div>
           <div><strong>Prénom :</strong> {{ profil()?.prenom ?? '—' }}</div>
@@ -382,7 +380,9 @@
           <div><strong>Téléphone :</strong> {{ profil()?.telephone ?? '—' }}</div>
         </div>
 
-        <p style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#6b7280;margin:0 0 0.5rem;border-top:1px solid #e5e7eb;padding-top:1rem;">Informations département</p>
+        <p
+          style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#6b7280;margin:0 0 0.5rem;border-top:1px solid #e5e7eb;padding-top:1rem;">
+          Informations département</p>
         <div style="display:grid;gap:0.75rem;font-size:0.95rem;">
           <div><strong>Département :</strong> {{ profil()?.chefDepartement?.departement ?? '—' }}</div>
           <div><strong>Spécialité :</strong> {{ profil()?.chefDepartement?.specialite ?? '—' }}</div>
@@ -392,13 +392,14 @@
           <div><strong>Date de fin :</strong> {{ profil()?.chefDepartement?.dateFin ?? '—' }}</div>
         </div>
 
-        <button type="button" class="bouton-principal" style="margin-top:1.5rem;"
-          (click)="enEditionProfil.set(true)">
+        <button type="button" class="bouton-principal" style="margin-top:1.5rem;" (click)="enEditionProfil.set(true)">
           Modifier
         </button>
-      } @else {
+        } @else {
         <div style="display:grid;gap:1rem;">
-          <p style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#6b7280;margin:0;">Informations personnelles</p>
+          <p
+            style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#6b7280;margin:0;">
+            Informations personnelles</p>
           <div>
             <label style="font-size:0.85rem;font-weight:600;color:#374151;">Nom</label>
             <input type="text" [(ngModel)]="nomEdite"
@@ -420,7 +421,9 @@
               style="width:100%;padding:0.5rem 0.75rem;border:1px solid #d1d5db;border-radius:6px;margin-top:4px;font-size:0.9rem;" />
           </div>
 
-          <p style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#6b7280;margin:0.5rem 0 0;border-top:1px solid #e5e7eb;padding-top:1rem;">Informations département</p>
+          <p
+            style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#6b7280;margin:0.5rem 0 0;border-top:1px solid #e5e7eb;padding-top:1rem;">
+            Informations département</p>
           <div>
             <label style="font-size:0.85rem;font-weight:600;color:#374151;">Spécialité</label>
             <input type="text" [(ngModel)]="specialiteEditee"
@@ -447,11 +450,12 @@
               style="width:100%;padding:0.5rem 0.75rem;border:1px solid #d1d5db;border-radius:6px;margin-top:4px;font-size:0.9rem;" />
           </div>
 
-          <p style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#6b7280;margin:0.5rem 0 0;border-top:1px solid #e5e7eb;padding-top:1rem;">Modifier le mot de passe <span style="font-weight:400;color:#9ca3af;">(optionnel)</span></p>
+          <p
+            style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#6b7280;margin:0.5rem 0 0;border-top:1px solid #e5e7eb;padding-top:1rem;">
+            Modifier le mot de passe <span style="font-weight:400;color:#9ca3af;">(optionnel)</span></p>
           <div>
             <label style="font-size:0.85rem;font-weight:600;color:#374151;">Nouveau mot de passe</label>
-            <input type="password" [(ngModel)]="motDePasseEdite"
-              placeholder="Laisser vide pour ne pas changer"
+            <input type="password" [(ngModel)]="motDePasseEdite" placeholder="Laisser vide pour ne pas changer"
               style="width:100%;padding:0.5rem 0.75rem;border:1px solid #d1d5db;border-radius:6px;margin-top:4px;font-size:0.9rem;" />
           </div>
           <div>
@@ -464,11 +468,11 @@
           <button type="button" class="bouton-principal" (click)="sauvegarderProfil()">Enregistrer</button>
           <button type="button" class="bouton-reset" (click)="enEditionProfil.set(false)">Annuler</button>
         </div>
-      }
-    </section>
-    } <!-- fin onglet profil -->
+        }
+      </section>
+      } <!-- fin onglet profil -->
 
-  </main>
+    </main>
   </div><!-- fin admin-layout -->
 
   <!-- Modal bulletin ISI -->
@@ -479,51 +483,63 @@
 
       <div id="contenu-bulletin-chef">
 
-      <!-- En-tête ISI -->
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1a56db;padding-bottom:1rem;margin-bottom:1rem;">
-        <div style="display:flex;align-items:center;gap:0.75rem;">
-          <img src="isi.jpg" alt="ISI" style="height:48px;" />
-          <div>
-            <p style="margin:0;font-weight:700;font-size:0.95rem;color:#1a56db;">GROUPE ISI</p>
-            <p style="margin:0;font-size:0.75rem;color:#555;">Sciences et Technologies</p>
+        <!-- En-tête ISI -->
+        <div
+          style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1a56db;padding-bottom:1rem;margin-bottom:1rem;">
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <img src="isi.jpg" alt="ISI" style="height:48px;" />
+            <div>
+              <p style="margin:0;font-weight:700;font-size:0.95rem;color:#1a56db;">GROUPE ISI</p>
+              <p style="margin:0;font-size:0.75rem;color:#555;">Sciences et Technologies</p>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <p style="margin:0;font-weight:700;font-size:1rem;color:#1a56db;">Bulletin de notes</p>
+            <p style="margin:0;font-size:0.85rem;color:#555;">{{ bulletinVu().semestre?.libelle ?? '' }}</p>
+            <p style="margin:0;font-size:0.8rem;color:#888;">Session : {{ bulletinVu().session ?? 'Normale' }}</p>
           </div>
         </div>
-        <div style="text-align:right;">
-          <p style="margin:0;font-weight:700;font-size:1rem;color:#1a56db;">Bulletin de notes</p>
-          <p style="margin:0;font-size:0.85rem;color:#555;">{{ bulletinVu().semestre?.libelle ?? '' }}</p>
-          <p style="margin:0;font-size:0.8rem;color:#888;">Session : {{ bulletinVu().session ?? 'Normale' }}</p>
+
+        <!-- Infos étudiant -->
+        <div
+          style="display:grid;grid-template-columns:1fr 1fr;gap:0.3rem 1.5rem;font-size:0.85rem;margin-bottom:1rem;padding:0.75rem;background:#f8faff;border-radius:6px;">
+          <div><strong>Année académique :</strong> {{ bulletinVu().infos_etudiant?.anneeAcademique ?? '—' }}</div>
+          <div><strong>Matricule :</strong> {{ bulletinVu().infos_etudiant?.matricule ??
+            bulletinVu().etudiant?.matricule ?? '—' }}</div>
+          <div><strong>Prénom et nom :</strong> {{ bulletinVu().etudiant?.user ? (bulletinVu().etudiant.user.prenom + '
+            ' + bulletinVu().etudiant.user.nom) : '—' }}</div>
+          <div><strong>Sexe :</strong> {{ bulletinVu().infos_etudiant?.sexe ?? '—' }}</div>
+          <div><strong>Date et lieu de naissance :</strong> {{ bulletinVu().infos_etudiant?.dateNaissance ?? '—' }} à {{
+            bulletinVu().infos_etudiant?.lieuNaissance ?? '—' }}</div>
+          <div><strong>Classe :</strong> {{ bulletinVu().infos_etudiant?.classe ?? '—' }}</div>
+          <div><strong>Filière :</strong> {{ bulletinVu().infos_etudiant?.filiere ?? '—' }}</div>
+          <div><strong>Diplôme :</strong> {{ bulletinVu().infos_etudiant?.diplome ?? '—' }}</div>
         </div>
-      </div>
 
-      <!-- Infos étudiant -->
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.3rem 1.5rem;font-size:0.85rem;margin-bottom:1rem;padding:0.75rem;background:#f8faff;border-radius:6px;">
-        <div><strong>Année académique :</strong> {{ bulletinVu().infos_etudiant?.anneeAcademique ?? '—' }}</div>
-        <div><strong>Matricule :</strong> {{ bulletinVu().infos_etudiant?.matricule ?? bulletinVu().etudiant?.matricule ?? '—' }}</div>
-        <div><strong>Prénom et nom :</strong> {{ bulletinVu().etudiant?.user ? (bulletinVu().etudiant.user.prenom + ' ' + bulletinVu().etudiant.user.nom) : '—' }}</div>
-        <div><strong>Sexe :</strong> {{ bulletinVu().infos_etudiant?.sexe ?? '—' }}</div>
-        <div><strong>Date et lieu de naissance :</strong> {{ bulletinVu().infos_etudiant?.dateNaissance ?? '—' }} à {{ bulletinVu().infos_etudiant?.lieuNaissance ?? '—' }}</div>
-        <div><strong>Classe :</strong> {{ bulletinVu().infos_etudiant?.classe ?? '—' }}</div>
-        <div><strong>Filière :</strong> {{ bulletinVu().infos_etudiant?.filiere ?? '—' }}</div>
-        <div><strong>Diplôme :</strong> {{ bulletinVu().infos_etudiant?.diplome ?? '—' }}</div>
-      </div>
-
-      <!-- Tableau détaillé par UE -->
-      @if (bulletinVu().details && bulletinVu().details.length > 0) {
+        <!-- Tableau détaillé par UE -->
+        @if (bulletinVu().details && bulletinVu().details.length > 0) {
         @for (d of bulletinVu().details; track d.id) {
         <div style="margin-bottom:1rem;">
-          <div style="background:#1a56db;color:white;padding:0.4rem 0.75rem;font-weight:600;font-size:0.85rem;border-radius:4px 4px 0 0;">
+          <div
+            style="background:#1a56db;color:white;padding:0.4rem 0.75rem;font-weight:600;font-size:0.85rem;border-radius:4px 4px 0 0;">
             {{ d.ue?.libelle ?? 'UE ' + d.ue_id }}
           </div>
           <table style="width:100%;border-collapse:collapse;font-size:0.8rem;">
             <thead>
               <tr style="background:#e8f0fe;">
                 <th style="padding:5px 8px;text-align:left;border:1px solid #d0d9f0;">Éléments constitutifs</th>
-                <th style="padding:5px 6px;text-align:center;border:1px solid #d0d9f0;white-space:nowrap;">MCC<br><span style="font-weight:normal;font-size:0.75rem;">40%</span></th>
-                <th style="padding:5px 6px;text-align:center;border:1px solid #d0d9f0;white-space:nowrap;">Examen<br><span style="font-weight:normal;font-size:0.75rem;">60%</span></th>
-                <th style="padding:5px 6px;text-align:center;border:1px solid #d0d9f0;white-space:nowrap;">Moy<br><span style="font-weight:normal;font-size:0.75rem;">EC</span></th>
-                <th style="padding:5px 6px;text-align:center;border:1px solid #d0d9f0;white-space:nowrap;">Coef<br><span style="font-weight:normal;font-size:0.75rem;">EC</span></th>
-                <th style="padding:5px 6px;text-align:center;border:1px solid #d0d9f0;white-space:nowrap;">Moyenne<br><span style="font-weight:normal;font-size:0.75rem;">×Coef</span></th>
-                <th style="padding:5px 6px;text-align:center;border:1px solid #d0d9f0;white-space:nowrap;">Appréciation</th>
+                <th style="padding:5px 6px;text-align:center;border:1px solid #d0d9f0;white-space:nowrap;">MCC<br><span
+                    style="font-weight:normal;font-size:0.75rem;">40%</span></th>
+                <th style="padding:5px 6px;text-align:center;border:1px solid #d0d9f0;white-space:nowrap;">
+                  Examen<br><span style="font-weight:normal;font-size:0.75rem;">60%</span></th>
+                <th style="padding:5px 6px;text-align:center;border:1px solid #d0d9f0;white-space:nowrap;">Moy<br><span
+                    style="font-weight:normal;font-size:0.75rem;">EC</span></th>
+                <th style="padding:5px 6px;text-align:center;border:1px solid #d0d9f0;white-space:nowrap;">Coef<br><span
+                    style="font-weight:normal;font-size:0.75rem;">EC</span></th>
+                <th style="padding:5px 6px;text-align:center;border:1px solid #d0d9f0;white-space:nowrap;">
+                  Moyenne<br><span style="font-weight:normal;font-size:0.75rem;">×Coef</span></th>
+                <th style="padding:5px 6px;text-align:center;border:1px solid #d0d9f0;white-space:nowrap;">Appréciation
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -532,16 +548,23 @@
                 <td style="padding:4px 8px;border:1px solid #e5e9f5;">{{ m.libelle }}</td>
                 <td style="padding:4px 6px;text-align:center;border:1px solid #e5e9f5;">{{ m.mcc ?? '—' }}</td>
                 <td style="padding:4px 6px;text-align:center;border:1px solid #e5e9f5;">{{ m.examen ?? '—' }}</td>
-                <td style="padding:4px 6px;text-align:center;border:1px solid #e5e9f5;font-weight:600;">{{ m.moyenne_module ?? '—' }}</td>
+                <td style="padding:4px 6px;text-align:center;border:1px solid #e5e9f5;font-weight:600;">{{
+                  m.moyenne_module ?? '—' }}</td>
                 <td style="padding:4px 6px;text-align:center;border:1px solid #e5e9f5;">{{ m.coefficient }}</td>
-                <td style="padding:4px 6px;text-align:center;border:1px solid #e5e9f5;">{{ (m.moyenne_module && m.coefficient) ? (m.moyenne_module * m.coefficient).toFixed(2) : '—' }}</td>
-                <td style="padding:4px 8px;border:1px solid #e5e9f5;font-size:0.78rem;color:#555;">{{ d.appreciation }}</td>
+                <td style="padding:4px 6px;text-align:center;border:1px solid #e5e9f5;">{{ (m.moyenne_module &&
+                  m.coefficient) ? (m.moyenne_module * m.coefficient).toFixed(2) : '—' }}</td>
+                <td style="padding:4px 8px;border:1px solid #e5e9f5;font-size:0.78rem;color:#555;">{{ d.appreciation }}
+                </td>
               </tr>
               }
               <tr style="background:#f0f4ff;">
-                <td colspan="4" style="padding:4px 8px;border:1px solid #d0d9f0;text-align:right;font-size:0.78rem;color:#666;">Moyenne UE :</td>
-                <td style="padding:4px 6px;text-align:center;border:1px solid #d0d9f0;font-weight:700;color:#1a56db;">{{ d.ue?.credits }}</td>
-                <td style="padding:4px 6px;text-align:center;border:1px solid #d0d9f0;font-weight:700;color:#1a56db;">{{ d.moyenne_ue }}/20</td>
+                <td colspan="4"
+                  style="padding:4px 8px;border:1px solid #d0d9f0;text-align:right;font-size:0.78rem;color:#666;">
+                  Moyenne UE :</td>
+                <td style="padding:4px 6px;text-align:center;border:1px solid #d0d9f0;font-weight:700;color:#1a56db;">{{
+                  d.ue?.credits }}</td>
+                <td style="padding:4px 6px;text-align:center;border:1px solid #d0d9f0;font-weight:700;color:#1a56db;">{{
+                  d.moyenne_ue }}/20</td>
                 <td style="padding:4px 8px;border:1px solid #d0d9f0;font-size:0.78rem;">
                   @if (d.valide) {
                   <span style="color:#166534;font-weight:600;">Validée</span>
@@ -554,31 +577,34 @@
           </table>
         </div>
         }
-      }
+        }
 
-      <!-- Récap semestre -->
-      <div style="display:flex;justify-content:space-between;align-items:center;background:#f0f4ff;border-radius:8px;padding:1rem;margin-top:0.5rem;">
-        <div>
-          <p style="margin:0;font-size:0.8rem;color:#666;">Total crédits obtenus</p>
-          <p style="margin:0;font-size:1.1rem;font-weight:700;color:#1a56db;">
-            {{ bulletinVu().details ? bulletinVu().details.reduce((s, d) => s + (d.credits_obtenus ?? 0), 0) : 0 }}
-            / {{ bulletinVu().details ? bulletinVu().details.reduce((s, d) => s + (d.ue?.credits ?? 0), 0) : 0 }}
-          </p>
+        <!-- Récap semestre -->
+        <div
+          style="display:flex;justify-content:space-between;align-items:center;background:#f0f4ff;border-radius:8px;padding:1rem;margin-top:0.5rem;">
+          <div>
+            <p style="margin:0;font-size:0.8rem;color:#666;">Total crédits obtenus</p>
+            <p style="margin:0;font-size:1.1rem;font-weight:700;color:#1a56db;">
+              {{ bulletinVu().details ? bulletinVu().details.reduce((s, d) => s + (d.credits_obtenus ?? 0), 0) : 0 }}
+              / {{ bulletinVu().details ? bulletinVu().details.reduce((s, d) => s + (d.ue?.credits ?? 0), 0) : 0 }}
+            </p>
+          </div>
+          <div style="text-align:center;">
+            <p style="margin:0;font-size:0.8rem;color:#666;">Moyenne du semestre</p>
+            <p style="margin:0;font-size:1.8rem;font-weight:700;color:#1a56db;">{{ bulletinVu().moyenne_generale }}/20
+            </p>
+          </div>
+          <div style="text-align:right;">
+            <p style="margin:0;font-size:0.8rem;color:#666;">Mention</p>
+            <p style="margin:0;font-size:1.1rem;font-weight:600;color:#1a56db;">{{ bulletinVu().mention }}</p>
+          </div>
         </div>
-        <div style="text-align:center;">
-          <p style="margin:0;font-size:0.8rem;color:#666;">Moyenne du semestre</p>
-          <p style="margin:0;font-size:1.8rem;font-weight:700;color:#1a56db;">{{ bulletinVu().moyenne_generale }}/20</p>
-        </div>
-        <div style="text-align:right;">
-          <p style="margin:0;font-size:0.8rem;color:#666;">Mention</p>
-          <p style="margin:0;font-size:1.1rem;font-weight:600;color:#1a56db;">{{ bulletinVu().mention }}</p>
-        </div>
-      </div>
 
       </div><!-- fin #contenu-bulletin-chef -->
 
       <div style="text-align:right;margin-top:1.5rem;display:flex;justify-content:flex-end;gap:0.75rem;">
-        <button type="button" class="bouton-principal" style="background:#166534;" (click)="telechargerPDF()" [disabled]="pdfEnCours()">
+        <button type="button" class="bouton-principal" style="background:#166534;" (click)="telechargerPDF()"
+          [disabled]="pdfEnCours()">
           {{ pdfEnCours() ? '⏳ Génération…' : '📥 Télécharger PDF' }}
         </button>
         <button type="button" class="bouton-principal" (click)="bulletinVu.set(null)">Fermer</button>
