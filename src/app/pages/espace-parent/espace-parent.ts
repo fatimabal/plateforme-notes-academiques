@@ -135,7 +135,11 @@ export class EspaceParent implements OnInit {
       lienParents: this.lienParentsEdite,
     }, { headers: this.headers() }).subscribe({
       next: (data: any) => {
-        this.profil.set(data.user ?? data);
+        const u = data.user ?? data;
+        this.profil.set(u);
+        this.professionEditee = u.parent_etudiant?.profession ?? this.professionEditee;
+        this.adresseEditee = u.parent_etudiant?.adresse ?? this.adresseEditee;
+        this.lienParentsEdite = u.parent_etudiant?.lienParents ?? this.lienParentsEdite;
         localStorage.setItem('nom', this.nomEdite);
         localStorage.setItem('prenom', this.prenomEdite);
         this.profilEnEdition.set(false);
@@ -191,3 +195,4 @@ export class EspaceParent implements OnInit {
     }
   }
 }
+

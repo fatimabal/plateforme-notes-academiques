@@ -158,7 +158,7 @@
               </div>
             </div>
 
-            <button type="submit" class="bouton-principal">Enregistrer en brouillon</button>
+            <button type="submit" class="bouton-principal">Enregistrer </button>
           </form>
         </section>
 
@@ -394,6 +394,10 @@
             <div class="champ">
               <label>Prénom</label>
               <input type="text" [(ngModel)]="prenomEdite" />
+              </div>
+              <div class="champ">
+                <label>Email</label>
+                <input type="email" [value]="profil()?.email ?? ''" readonly style="background:#f3f4f6;cursor:not-allowed;" autocomplete="email" />
             </div>
             <div class="champ">
               <label>Spécialité</label>
@@ -401,7 +405,7 @@
             </div>
             <div class="champ">
               <label>Grade</label>
-              <input type="text" [(ngModel)]="gradeEdite" />
+              <input type="text" [(ngModel)]="gradeEdite" autocomplete="off" />
             </div>
             <div class="champ">
               <label>Nouveau mot de passe <span style="font-weight:400;color:#9ca3af;">(optionnel)</span></label>
@@ -423,3 +427,5 @@
     </main>
   </div><!-- fin admin-layout -->
 </div>
+
+

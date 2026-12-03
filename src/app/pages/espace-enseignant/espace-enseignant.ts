@@ -45,7 +45,7 @@ export class EspaceEnseignant implements OnInit {
   protected classeSelectionnee = signal<number | null>(null);
   protected rechercheEtudiant = '';
   protected etudiants = signal<any[]>([]);
-  protected readonly typesEvaluation = ['Devoir', 'Examen', 'TP', 'Projet'];
+  protected readonly typesEvaluation = ['Devoir', 'Examen', 'Rattrapage'];
   protected semestres = signal<any[]>([]);
   protected readonly mesReclamations = signal<any[]>([]);
   protected readonly etudiantsFiltres = computed(() => {
