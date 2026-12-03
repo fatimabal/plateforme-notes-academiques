@@ -42,7 +42,11 @@
         (click)="sectionActive.set('bulletins')">
         <span class="sidebar-icone">📋</span> Bulletins
       </button>
-      <button class="sidebar-item" [class.sidebar-actif]="sectionActive()==='journal'"
+      <button class="sidebar-item" [class.sidebar-actif]="sectionActive()==='reclamations'" (click)="sectionActive.set('reclamations')">
+      <span class="sidebar-icone">🛡️</span> Réclamations
+      @if (totalReclamations > 0) {<span class="sidebar-badge">{{ totalReclamations }}</span>}
+    </button>
+    <button class="sidebar-item" [class.sidebar-actif]="sectionActive()==='journal'"
         (click)="sectionActive.set('journal')">
         <span class="sidebar-icone">🕘</span> Journal d'audit
       </button>

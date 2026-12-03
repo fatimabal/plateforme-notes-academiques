@@ -75,6 +75,7 @@ private readonly apiUrl = environment.apiUrl;
   // Statistiques
   protected totalNotes = 0;
   protected totalReclamations = 0;
+  protected readonly reclamations = signal<any[]>([]);
 
   // Formulaire création
   protected formulaireOuvert = signal(false);
@@ -159,7 +160,7 @@ private readonly apiUrl = environment.apiUrl;
   protected pdfEnCours = signal(false);
 
   // ── Navigation sidebar ──
-  protected readonly sectionActive = signal<'tableau' | 'comptes' | 'import' | 'donnees' | 'bulletins' | 'journal' | 'profil'>('tableau');
+  protected readonly sectionActive = signal<'tableau' | 'comptes' | 'import' | 'donnees' | 'bulletins' | 'reclamations' | 'journal' | 'profil'>('tableau');
 
   // ── Import Léa ──
   protected readonly importEtat = signal<Record<string, { ok: boolean; message: string }>>({});
@@ -259,9 +260,9 @@ private readonly apiUrl = environment.apiUrl;
         next: (data) => this.totalNotes = Array.isArray(data) ? data.length : 0,
         error: () => this.totalNotes = 0
       });
-    this.http.get<any[]>(`${this.apiUrl}/reclamations`, { headers: this.headers() })
+    this.http.get<any[]>(`${this.apiUrl}/reclamations/toutes`, { headers: this.headers() })
       .subscribe({
-        next: (data) => this.totalReclamations = Array.isArray(data) ? data.length : 0,
+        next: (data) => { const d = Array.isArray(data) ? data : []; this.reclamations.set(d); this.totalReclamations = d.length; },
         error: () => this.totalReclamations = 0
       });
   }
@@ -675,6 +676,12 @@ private readonly apiUrl = environment.apiUrl;
         this.telephoneProfil = data.telephone ?? '';
       },
       error: () => { }
+    });
+  }
+
+  protected traiterReclamation(r: any, statut: string): void {
+    this.http.put(`${this.apiUrl}/reclamations/${r.id}`, { statut }, { headers: this.headers() }).subscribe({
+      next: () => { r.statut = statut; this.totalReclamations = this.reclamations().filter(x => x.statut === 'en_attente' || x.statut === 'relancee').length; }
     });
   }
 
