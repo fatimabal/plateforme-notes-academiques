@@ -342,6 +342,8 @@
                     [title]="c.actif ? 'Désactiver' : 'Activer'" [style.opacity]="c.actif ? '1' : '0.4'">
                     {{ c.actif ? '✅' : '🚫' }}
                   </button>
+                  <button type="button" class="bouton-icone bouton-icone-danger" (click)="supprimerCompte(c)"
+                    title="Supprimer">🗑️</button>
                 </td>
               </tr>
               }
@@ -360,47 +362,55 @@
               <th class="colonne-actions">Actions</th>
             </tr>
           </thead>
-          <tbody>
-            @for (c of comptesFiltres(); track c.id) {
-            <tr>
-              @if (compteEnEdition() === c.id) {
-              <td><input type="text" [(ngModel)]="nomEdite" [ngModelOptions]="{standalone: true}"
-                  class="input-edition" /></td>
-              <td>{{ c.email }}</td>
-              <td>
-                <select [(ngModel)]="roleEdite" [ngModelOptions]="{standalone: true}" class="input-edition">
-                  @for (r of roles; track r) {
-                  <option [value]="r">{{ r }}</option>
-                  }
-                </select>
-              </td>
-              <td><input type="text" [(ngModel)]="detailsEdites" [ngModelOptions]="{standalone: true}"
-                  class="input-edition" /></td>
-              <td class="colonne-actions">
-                <button type="button" class="bouton-principal" (click)="enregistrerEdition(c)">Enregistrer</button>
-                <button type="button" class="bouton-annuler" (click)="annulerEditionCompte()">Annuler</button>
-              </td>
-              } @else {
-              <td class="nom-fort">{{ c.nom }} {{ c.prenom }}</td>
-              <td>{{ c.email }}</td>
-              <td><span class="badge-role">{{ c.role }}</span></td>
-              <td class="colonne-actions">
-                <button type="button" class="bouton-icone" (click)="voirDetails(c)" title="Voir détails">👁️</button>
-              </td>
-              <td class="colonne-actions">
-                <button type="button" class="bouton-icone" (click)="ouvrirEdition(c)" title="Modifier">✏️</button>
-                <button type="button" class="bouton-icone" (click)="toggleActif(c)"
-                  [title]="c.actif ? 'Désactiver' : 'Activer'" [style.opacity]="c.actif ? '1' : '0.4'">
-                  {{ c.actif ? '✅' : '🚫' }}
-                </button>
-                <button type="button" class="bouton-icone bouton-icone-danger" (click)="supprimerCompte(c)"
-                  title="Supprimer">🗑️</button>
-              </td>
-              }
-            </tr>
-            }
+          <tr>
+            <td class="nom-fort">{{ c.nom }} {{ c.prenom }}</td>
+            <td>{{ c.email }}</td>
+            <td><span class="badge-role">{{ c.role }}</span></td>
+            <td class="colonne-actions">
+              <button type="button" class="bouton-icone" (click)="voirDetails(c)" title="Voir détails">👁️</button>
+            </td>
+            <td class="colonne-actions">
+              <button type="button" class="bouton-icone" (click)="ouvrirEdition(c)" title="Modifier">✏️</button>
+              <button type="button" class="bouton-icone" (click)="toggleActif(c)"
+                [title]="c.actif ? 'Désactiver' : 'Activer'" [style.opacity]="c.actif ? '1' : '0.4'">
+                {{ c.actif ? '✅' : '🚫' }}
+              </button>
+              <button type="button" class="bouton-icone bouton-icone-danger" (click)="supprimerCompte(c)"
+                title="Supprimer">🗑️</button>
+            </td>
+
+          </tr>
+          }
           </tbody>
         </table>
+        }
+        @if (compteEnEdition() !== null) {
+        <div class="modal-overlay" (click)="annulerEditionCompte()">
+          <div class="modal-carte" (click)="$event.stopPropagation()">
+            <h3 class="modal-titre">✏️ Modifier le compte</h3>
+            <div class="modal-champ">
+              <label>Nom</label>
+              <input type="text" [(ngModel)]="nomEdite" [ngModelOptions]="{standalone: true}" class="champ-saisie" />
+            </div>
+            <div class="modal-champ">
+              <label>Prénom</label>
+              <input type="text" [(ngModel)]="prenomEdite" [ngModelOptions]="{standalone: true}" class="champ-saisie" />
+            </div>
+            <div class="modal-champ">
+              <label>Rôle</label>
+              <select [(ngModel)]="roleEdite" [ngModelOptions]="{standalone: true}" class="champ-saisie">
+                @for (r of roles; track r) {
+                <option [value]="r">{{ r }}</option>
+                }
+              </select>
+            </div>
+            <div class="modal-actions">
+              <button type="button" class="bouton-principal" (click)="enregistrerEdition({id: compteEnEdition()})">💾
+                Enregistrer</button>
+              <button type="button" class="bouton-annuler" (click)="annulerEditionCompte()">Annuler</button>
+            </div>
+          </div>
+        </div>
         }
       </section>
       }
