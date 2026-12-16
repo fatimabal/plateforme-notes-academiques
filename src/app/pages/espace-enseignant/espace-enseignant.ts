@@ -111,18 +111,14 @@ export class EspaceEnseignant implements OnInit {
 
   private chargerDonnees(): void {
     this.http.get<any[]>(`${this.apiUrl}/notes/mes-notes`, { headers: this.headers }).subscribe({
-      next: (data) => {
-        const notes = Array.isArray(data) ? data : [];
-        const matieresMap = new Map<number, any>();
-        for (const n of notes) {
-          if (n.matiere && !matieresMap.has(n.matiere.id)) {
-            matieresMap.set(n.matiere.id, n.matiere);
-          }
-        }
-        this.matieres.set(Array.from(matieresMap.values()));
-        this.toutesLesNotes.set(notes);
-      },
+      next: (data) => this.toutesLesNotes.set(Array.isArray(data) ? data : []),
       error: () => this.toutesLesNotes.set([])
+    });
+
+    // Matières affectées à ce professeur
+    this.http.get<any[]>(`${this.apiUrl}/mes-matieres`, { headers: this.headers }).subscribe({
+      next: (data) => this.matieres.set(Array.isArray(data) ? data : []),
+      error: () => this.matieres.set([])
     });
 
     this.http.get<any[]>(`${this.apiUrl}/classes`, { headers: this.headers }).subscribe({
@@ -291,11 +287,11 @@ export class EspaceEnseignant implements OnInit {
     const noteRef = devoir ?? examen ?? rattrapage;
     const coefficient = module?.coefficient != null ? Number(module.coefficient)
       : noteRef?.matiere?.coefficient != null ? Number(noteRef.matiere.coefficient)
-      : this.coefficientDepuisNImporteQuelleNote(matiereId);
+        : this.coefficientDepuisNImporteQuelleNote(matiereId);
 
     return {
-      devoir:     devoir     ? Number(devoir.valeur)     : 0,
-      examen:     examen     ? Number(examen.valeur)     : 0,
+      devoir: devoir ? Number(devoir.valeur) : 0,
+      examen: examen ? Number(examen.valeur) : 0,
       rattrapage: rattrapage ? Number(rattrapage.valeur) : 0,
       coefficient,
     };
@@ -307,8 +303,8 @@ export class EspaceEnseignant implements OnInit {
     if (!note) return null;
     return note.matiere?.coefficient != null ? Number(note.matiere.coefficient)
       : note.evaluation?.coefficient != null ? Number(note.evaluation.coefficient)
-      : note.coefficient != null ? Number(note.coefficient)
-      : null;
+        : note.coefficient != null ? Number(note.coefficient)
+          : null;
   }
 
   protected supprimerNote(id: number): void {
