@@ -50,6 +50,16 @@ export class Login {
         // Rediriger selon le rôle
         this.redirectByRole(session.user.role);
       },
+      error: (e) => {
+        this.isSubmitting.set(false);
+        this.errorMessage.set(
+          e.status === 0
+            ? 'Serveur injoignable. Vérifiez votre connexion et réessayez.'
+            : e.status === 401
+              ? 'Email ou mot de passe incorrect.'
+              : e.error?.message ?? 'Une erreur est survenue. Réessayez.'
+        );
+      },
     });
 
   }
