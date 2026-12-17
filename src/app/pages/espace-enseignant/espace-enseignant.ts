@@ -93,7 +93,6 @@ export class EspaceEnseignant implements OnInit {
     this.notif.charger();
     this.chargerDonnees();
     this.chargerProfil();
-    this.chargerReclamations();
   }
 
   private chargerProfil(): void {
@@ -117,7 +116,11 @@ export class EspaceEnseignant implements OnInit {
 
     // Matières affectées à ce professeur
     this.http.get<any[]>(`${this.apiUrl}/mes-matieres`, { headers: this.headers }).subscribe({
-      next: (data) => this.matieres.set(Array.isArray(data) ? data : []),
+      next: (data) => {
+        const liste = Array.isArray(data) ? data : [];
+        this.matieres.set(liste);
+        this.modules.set(liste);
+      },
       error: () => this.matieres.set([])
     });
 
@@ -133,11 +136,6 @@ export class EspaceEnseignant implements OnInit {
 
     this.http.get<any[]>(`${this.apiUrl}/semestres`, { headers: this.headers }).subscribe({
       next: (data) => this.semestres.set(Array.isArray(data) ? data : []),
-      error: () => { }
-    });
-
-    this.http.get<any[]>(`${this.apiUrl}/modules`, { headers: this.headers }).subscribe({
-      next: (data) => this.modules.set(Array.isArray(data) ? data : []),
       error: () => { }
     });
 
@@ -165,8 +163,14 @@ export class EspaceEnseignant implements OnInit {
       next: () => {
         this.form.patchValue({ note: null, coefficient: 1 });
         this.chargerDonnees();
+        alert('Note enregistrée.');
       },
-      error: (e) => console.error(e)
+      error: (e) => {
+        console.error(e);
+        alert(e.status === 0
+          ? 'Connexion impossible : la note n\'a pas été enregistrée. Vérifiez votre connexion et réessayez.'
+          : `Erreur ${e.status} : la note n'a pas été enregistrée.`);
+      }
     });
   }
 
