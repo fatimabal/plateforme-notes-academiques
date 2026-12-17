@@ -362,25 +362,27 @@
               <th class="colonne-actions">Actions</th>
             </tr>
           </thead>
-          <tr>
-            <td class="nom-fort">{{ c.nom }} {{ c.prenom }}</td>
-            <td>{{ c.email }}</td>
-            <td><span class="badge-role">{{ c.role }}</span></td>
-            <td class="colonne-actions">
-              <button type="button" class="bouton-icone" (click)="voirDetails(c)" title="Voir détails">👁️</button>
-            </td>
-            <td class="colonne-actions">
-              <button type="button" class="bouton-icone" (click)="ouvrirEdition(c)" title="Modifier">✏️</button>
-              <button type="button" class="bouton-icone" (click)="toggleActif(c)"
-                [title]="c.actif ? 'Désactiver' : 'Activer'" [style.opacity]="c.actif ? '1' : '0.4'">
-                {{ c.actif ? '✅' : '🚫' }}
-              </button>
-              <button type="button" class="bouton-icone bouton-icone-danger" (click)="supprimerCompte(c)"
-                title="Supprimer">🗑️</button>
-            </td>
+          <tbody>
+            @for (c of comptesFiltres(); track c.id) {
+            <tr>
+              <td class="nom-fort">{{ c.nom }} {{ c.prenom }}</td>
+              <td>{{ c.email }}</td>
+              <td><span class="badge-role">{{ c.role }}</span></td>
+              <td class="colonne-actions">
+                <button type="button" class="bouton-icone" (click)="voirDetails(c)" title="Voir détails">👁️</button>
+              </td>
+              <td class="colonne-actions">
+                <button type="button" class="bouton-icone" (click)="ouvrirEdition(c)" title="Modifier">✏️</button>
+                <button type="button" class="bouton-icone" (click)="toggleActif(c)"
+                  [title]="c.actif ? 'Désactiver' : 'Activer'" [style.opacity]="c.actif ? '1' : '0.4'">
+                  {{ c.actif ? '✅' : '🚫' }}
+                </button>
+                <button type="button" class="bouton-icone bouton-icone-danger" (click)="supprimerCompte(c)"
+                  title="Supprimer">🗑️</button>
+              </td>
 
-          </tr>
-          }
+            </tr>
+            }
           </tbody>
         </table>
         }
