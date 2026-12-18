@@ -294,12 +294,18 @@ export class EspaceChefDepartement implements OnInit {
     });
   }
 
-  protected chargerBulletinsSemestre(semestreId: number): void {
-    this.http.get<any>(`${this.apiUrl}/bulletins/semestre/${semestreId}`, { headers: this.headers }).subscribe({
-      next: (res) => this.bulletins.set(res.bulletins ?? []),
-      error: () => this.bulletins.set([])
-    });
-  }
+protected chargerBulletinsSemestre(semestreId: number): void {
+  this.http.get<any>(`${this.apiUrl}/bulletins/semestre/${semestreId}`, { headers: this.headers }).subscribe({
+    next: (res) => {
+      console.log('CHEF bulletins:', res.bulletins?.length, res.bulletins?.[0]?.etudiant);
+      this.bulletins.set(res.bulletins ?? []);
+    },
+    error: (e) => {
+      console.error('CHEF erreur bulletins:', e.status, e);
+      this.bulletins.set([]);
+    }
+  });
+}
 
   protected selectionnerSemestre(libelle: string): void {
     const sem = this.semestresDisponibles().find(s => s.libelle === libelle);
